@@ -23,7 +23,7 @@ This document provides essential context about this Nix-based macOS system confi
     ├── home.nix                 # Main Home Manager config
     └── programs/                # Individual program configurations
         ├── aerospace.nix        # Tiling window manager
-        ├── brave.nix            # Brave browser + set-brave-default helper
+        ├── brave.nix            # set-brave-default helper (Brave itself installed from brave.com)
         ├── fish.nix             # Fish shell config
         ├── ghostty.nix          # Ghostty terminal emulator
         ├── macos-hotkeys.nix    # System hotkey management

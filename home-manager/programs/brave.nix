@@ -1,10 +1,11 @@
 { config, pkgs, lib, ... }:
 
 {
-  # Brave browser. Installed for everyone (not gated behind `personal`).
+  # Brave itself is no longer managed by Nix (removed from nixpkgs on
+  # darwin, 2026-11). Install the official app from brave.com; it updates
+  # itself. This file only provides the default-browser helper, which
+  # targets the bundle ID and so works with the official app.
   home.packages = with pkgs; [
-    brave
-
     # Helper to register Brave as the macOS default browser.
     # Run `set-brave-default` after first build (and after macOS prompts
     # asking to confirm the change). `duti` is provided by

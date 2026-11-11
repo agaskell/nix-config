@@ -164,7 +164,7 @@ configure-hotkeys
 
 ### Terminal & Shell
 - **Ghostty** - GPU-accelerated terminal
-- **Brave** - Default web browser (run `set-brave-default` after first build)
+- **Brave** - Default web browser (install from brave.com, then run `set-brave-default`)
 - **Fish** - User-friendly shell with abbreviations
 - **Tmux** - Terminal multiplexer
 - **Starship** - Cross-shell prompt

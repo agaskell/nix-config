@@ -112,6 +112,42 @@
   # Allow unfree packages (needed for some software)
   nixpkgs.config.allowUnfree = true;
 
+  # Temporary build fixes for nixpkgs packages that fail on this Mac.
+  # Drop each one once the package builds without it.
+  nixpkgs.overlays = [
+    (final: prev: {
+      # Needed by podman (via krunkit). Newer clang rejects a wrong cast:
+      # the void* argument is an IOSurfaceRef, not a pointer to one.
+      gfxstream = prev.gfxstream.overrideAttrs (old: {
+        postPatch = (old.postPatch or "") + ''
+          substituteInPlace host/gl/glestranslator/EGL/MacNative.m \
+            --replace-fail "IOSurfaceRef* surface = (IOSurfaceRef*)iosurface;" \
+                           "IOSurfaceRef surface = (IOSurfaceRef)iosurface;"
+        '';
+      });
+
+      # Needed by tmuxp. Its tests create sockets under the Nix build dir,
+      # which exceeds macOS's 103-byte socket path limit; use a short temp dir.
+      pythonPackagesExtensions = prev.pythonPackagesExtensions ++ [
+        (pyFinal: pyPrev: {
+          libtmux = pyPrev.libtmux.overridePythonAttrs (old: {
+            preCheck = (old.preCheck or "") + ''
+              shortTmp=$(mktemp -d /tmp/lt.XXXXXX)
+              export PYTEST_ADDOPTS="--basetemp=$shortTmp/b"
+            '';
+            postCheck = (old.postCheck or "") + ''
+              rm -rf "$shortTmp"
+            '';
+            disabledTests = (old.disabledTests or [ ]) ++ [
+              # Expects /tmp, but macOS resolves it to /private/tmp
+              "test_unusable_tmux_tmpdir_falls_back_to_tmp"
+            ];
+          });
+        })
+      ];
+    })
+  ];
+
   # Make user-installed apps (Ghostty, etc.) available on PATH
   environment.systemPath = [ "/etc/profiles/per-user/${username}/bin" ];
   
